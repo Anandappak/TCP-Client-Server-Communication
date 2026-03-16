@@ -1,0 +1,46 @@
+package com.example.Testing;
+
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.io.PrintWriter;
+import java.net.Socket;
+
+@SpringBootApplication
+public class TcpClientApplication implements CommandLineRunner {
+
+	public static void main(String[] args) {
+		SpringApplication.run(TcpClientApplication.class, args);
+	}
+
+	@Override
+	public void run(String... args) throws Exception {
+
+		try {
+			try (Socket socket = new Socket("localhost", 9090);
+					PrintWriter out = new PrintWriter(socket.getOutputStream(), true);
+					BufferedReader in = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+					BufferedReader stdIn = new BufferedReader(new InputStreamReader(System.in))) {
+
+				System.out.println("Connected to TCP server on port 9090");
+				String userInput;
+
+				while ((userInput = stdIn.readLine()) != null) {
+					out.println(userInput);
+					System.out.println("Server response: " + in.readLine());
+					if ("bye".equalsIgnoreCase(userInput)) {
+						break;
+					}
+				}
+			}
+
+		} catch (Exception e) {
+			// TODO: handle exception
+			System.out.println("Not Connected to TCP server on port 9090");
+		}
+
+	}
+}
